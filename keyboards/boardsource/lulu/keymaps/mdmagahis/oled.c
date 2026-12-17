@@ -16,12 +16,12 @@ uint8_t  current_idle_frame = 0;
 // uint8_t current_prep_frame = 0; // uncomment if PREP_FRAMES >1
 uint8_t current_tap_frame = 0;
 
-#define ANIM_FRAME_DURATION 120 // how long each frame lasts in ms (metroid)
+#define ANIM_FRAME_DURATION 120 // source GIF frame duration
 
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
   if (!is_keyboard_master()) {
     // return OLED_ROTATION_180;  // flips the display 180 degrees if offhand (spaceship)
-    return OLED_ROTATION_270;  // flips the display 270 degrees if offhand (metroid)
+    return OLED_ROTATION_270;  // flips the display 270 degrees if offhand (Triforce)
   }
   return rotation;
 }
@@ -30,11 +30,12 @@ char wpm_str[10];
 
 
 // --------------------------------
-// metroid 
+// Triforce
 // --------------------------------
 bool first_render = 1;
-void render_animetroid(void) {
+void render_triforce(void) {
     void render_first(void){
+		oled_set_cursor(0, 0);
 		oled_write_raw_P( frame, ANIM_SIZE);
 		first_render = 0;
 	}
@@ -44,8 +45,13 @@ void render_animetroid(void) {
 	}
 
     void animation_phase(void) {
-        frameIdx = (frameIdx + 1) % 5;
-        change_frame_bytewise(frameIdx);
+        frameIdx = (frameIdx + 1) % IDLE_FRAMES;
+        if (frameIdx == 0) {
+            oled_set_cursor(0, 0);
+            oled_write_raw_P(frame, ANIM_SIZE);
+        } else {
+            change_frame_bytewise(frameIdx);
+        }
     }
 
     if(timer_elapsed32(anim_timer) > ANIM_FRAME_DURATION) {
@@ -307,7 +313,7 @@ bool oled_task_user(void) {
     if (is_keyboard_master()) {
         render_space();
     } else {
-        render_animetroid();
+        render_triforce();
     }
 
     return false;
